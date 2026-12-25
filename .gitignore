@@ -1,0 +1,8 @@
+.DS_Store
+.idea
+.env
+.env.*
+!.env.example
+
+# reports of bin/diff & bin/plan
+/data/

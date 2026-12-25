@@ -1,0 +1,8 @@
+# Differences that are left as they are on the wiki.
+#
+# Each rule ignores the differences matching all its keys (`unit`: page name, `skill`, `slot`: "weapon",
+# "assist", "special", "passiveA", "passiveB", "passiveC" or "passiveX", `field`: "Default" or "Unlock").
+# `reason` is mandatory.
+- slot: passiveX
+  field: Default
+  reason: the wiki never sets the default rarity of the Echo skills (to be confirmed with the admins)

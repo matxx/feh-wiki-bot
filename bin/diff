@@ -1,0 +1,12 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Compares the hero pages of the wiki with the game (read-only), report in data/diff.txt
+
+require 'fileutils'
+require_relative '../lib/feh_wiki_bot'
+
+report = FehWikiBot::Report.new(FehWikiBot::Comparison.fetch)
+FileUtils.mkdir_p(FehWikiBot::DATA)
+File.write(File.join(FehWikiBot::DATA, 'diff.txt'), report.to_s)
+puts report.summary, '', 'details: data/diff.txt'
