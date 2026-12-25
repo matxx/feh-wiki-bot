@@ -6,7 +6,9 @@
 
 require_relative '../lib/feh_wiki_bot'
 
-comparison = FehWikiBot::Comparison.fetch(only: ARGV)
+FehWikiBot.load_env
+
+comparison = FehWikiBot::Comparison.fetch(wiki: FehWikiBot::Wiki.connect, only: ARGV)
 plan = FehWikiBot::Plan.new(comparison.to_fix)
 plan.write(FehWikiBot::DATA)
 puts FehWikiBot::Report.new(comparison).summary, '', "#{plan.edits.size} edits: data/plan.diff, data/plan.json"

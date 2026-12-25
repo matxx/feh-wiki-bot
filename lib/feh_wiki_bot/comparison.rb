@@ -10,13 +10,15 @@ module FehWikiBot
     attr_reader :results, :skipped, :count
 
     # reads the pages from the wiki (only: page names, all the units if empty)
-    def self.fetch(only: [], wiki: Wiki.new, assets: Assets.new, ignored: Ignored.load)
+    def self.fetch(wiki:, only: [], assets: Assets.new, ignored: Ignored.load)
       units = wiki.units
       unknown = only - units.map { |unit| unit['Page'] }
       raise ArgumentError, "unknown units: #{unknown.join(', ')}" if unknown.any?
 
       units = units.select { |unit| only.include?(unit['Page']) } if only.any?
-      new(units:, pages: wiki.pages(units.map { |unit| unit['Page'] }), assets:, ignored:)
+      pages = wiki.pages(units.map { |unit| unit['Page'] })
+      wiki.log 'comparing with the game...'
+      new(units:, pages:, assets:, ignored:)
     end
 
     # units: rows of `Wiki#units`

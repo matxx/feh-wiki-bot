@@ -6,7 +6,9 @@
 require 'fileutils'
 require_relative '../lib/feh_wiki_bot'
 
-report = FehWikiBot::Report.new(FehWikiBot::Comparison.fetch)
+FehWikiBot.load_env
+
+report = FehWikiBot::Report.new(FehWikiBot::Comparison.fetch(wiki: FehWikiBot::Wiki.connect))
 FileUtils.mkdir_p(FehWikiBot::DATA)
 File.write(File.join(FehWikiBot::DATA, 'diff.txt'), report.to_s)
 puts report.summary, '', 'details: data/diff.txt'

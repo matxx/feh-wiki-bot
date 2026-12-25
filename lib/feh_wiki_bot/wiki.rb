@@ -1,33 +1,52 @@
 # frozen_string_literal: true
 
-require 'json'
-require 'net/http'
-require 'uri'
+require_relative 'api'
 
 module FehWikiBot
-  # Anonymous & read-only client of the API of the Fire Emblem Heroes Wiki.
-  # There is no login and no way to edit (cf. `Editor`): only the GET requests of `ACTIONS` can be sent.
+  # Read-only client of the API of the Fire Emblem Heroes Wiki (cf. `Editor` to edit).
+  # Logging in is optional: it only raises the rate limits.
   class Wiki
     class Error < StandardError; end
 
-    URL = 'https://feheroes.fandom.com/api.php'
-    ACTIONS = ['query', 'cargoquery'].freeze
-    USER_AGENT = 'wiki-diff/1.0'
+    include Api
 
     PAGES_BY_REQUEST = 50
     ROWS_BY_REQUEST = 500
-    DELAY = 1
-    RETRY_DELAYS = [30, 60, 120].freeze
 
     Page = Data.define(:title, :id, :revision, :text)
 
     def initialize(sleeper: ->(seconds) { sleep(seconds) }, log: $stderr)
       @sleeper = sleeper
       @log = log
+      @cookies = {}
+    end
+
+    # logged in with the bot password of the environment (cf. .env.example), else anonymous
+    def self.connect(env: ENV, **)
+      username, password = ['WIKIBOT_USERNAME', 'WIKIBOT_PASSWORD'].map { |name| env.fetch(name, '') }
+      wiki = new(**)
+      if username.empty? || password.empty?
+        wiki.log 'anonymous requests: WIKIBOT_USERNAME & WIKIBOT_PASSWORD are not set'
+      else
+        wiki.log_in(username, password)
+      end
+      wiki
+    end
+
+    def log(message) = @log.puts(message)
+
+    # with a bot password (cf. Special:BotPasswords)
+    def log_in(username, password)
+      token = tokens('login').fetch('logintoken')
+      result = post(action: 'login', lgname: username, lgpassword: password, lgtoken: token).fetch('login')
+      return log("logged in as #{username}") if result['result'] == 'Success'
+
+      raise Error, "login failed: #{result['reason'] || result['result']}"
     end
 
     # [{ 'Page' => "Alfonse: Prince of Askr", 'TagID' => "PID_アルフォンス", 'IntID' => "1" }] of the playable units
     def units
+      log 'listing the heroes...'
       rows = []
       loop do
         batch = get(
@@ -36,14 +55,19 @@ module FehWikiBot
         ).fetch('cargoquery').map { |row| row['title'] }
         rows += batch
         break if batch.size < ROWS_BY_REQUEST
+
+        log "heroes: #{rows.size} found, listing the next ones..."
       end
+      log "heroes: #{rows.size} found"
       rows
     end
 
     # { title => Page }, without the missing pages
     def pages(titles)
       titles.uniq.each_slice(PAGES_BY_REQUEST).with_object({}).with_index(1) do |(slice, res), index|
-        @log.puts "pages: #{[index * PAGES_BY_REQUEST, titles.size].min}/#{titles.size}"
+        if titles.size > PAGES_BY_REQUEST
+          log "downloading the pages: #{[index * PAGES_BY_REQUEST, titles.size].min}/#{titles.size}"
+        end
         get(
           action: 'query', titles: slice.join('|'), prop: 'revisions', rvprop: 'content|ids', rvslots: 'main',
         ).fetch('query').fetch('pages').each_value do |page|
@@ -56,49 +80,6 @@ module FehWikiBot
           )
         end
       end
-    end
-
-    private
-
-    def get(params)
-      raise ArgumentError, "forbidden action: #{params[:action]}" unless ACTIONS.include?(params[:action])
-
-      RETRY_DELAYS.each do |delay|
-        body = request(params)
-        return body if body
-
-        @log.puts "rate limited, next try in #{delay} s"
-        @sleeper.call(delay)
-      end
-      request(params) || raise(Error, 'rate limited by the wiki, try again later')
-    end
-
-    # nil if rate limited
-    def request(params)
-      @sleeper.call(DELAY)
-      uri = URI(URL)
-      uri.query = URI.encode_www_form(params.merge(format: 'json'))
-      parse(http_get(uri))
-    end
-
-    # nil if rate limited (or if the servers are too busy)
-    def parse(response)
-      return if ['429', '503'].include?(response.code)
-      raise Error, "HTTP #{response.code}" unless response.code == '200'
-
-      body = JSON.parse(response.body)
-      return body unless body.key?('error')
-      return if ['ratelimited', 'maxlag'].include?(body['error']['code'])
-
-      raise Error, body['error']['info']
-    end
-
-    def http_get(uri)
-      connect(uri) { |http| http.get(uri.request_uri, 'User-Agent' => USER_AGENT) }
-    end
-
-    def connect(uri, &)
-      Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https', open_timeout: 30, read_timeout: 90, &)
     end
   end
 end

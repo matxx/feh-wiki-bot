@@ -5,7 +5,7 @@ Fixes the data of the [Fire Emblem Heroes Wiki](https://feheroes.fandom.com) fro
 
 It changes precise parameters of existing pages, and does not generate pages.
 
-Only `bin/apply` can edit the wiki, after a confirmation. The other commands are anonymous & read-only.
+Only `bin/apply` can edit the wiki, after a confirmation. The other commands are read-only.
 
 ## Setup
 
@@ -27,10 +27,11 @@ bot: pull it before.
 | `bin/apply --limit 20` | same, with another limit | same |
 | `bin/apply "Uther: Frugal Militarist"` | same, for some units | same |
 
-`bin/apply` needs a [bot password](https://feheroes.fandom.com/wiki/Special:BotPasswords) in `.env`
-(cf. `.env.example`).
+All the commands log in with the [bot password](https://feheroes.fandom.com/wiki/Special:BotPasswords) of `.env`
+(cf. `.env.example`), which raises the rate limits. Without it, `bin/diff` & `bin/plan` are anonymous (slower), and
+`bin/apply` refuses to run.
 
-Reading all the pages takes about 2 minutes, more when the wiki limits the anonymous requests (the bot then waits).
+Reading all the pages takes a minute or more: the bot waits when the wiki limits the requests.
 
 `plan.json` has the revision each edit was made from: `bin/apply` skips the pages changed in the meantime, including
 the ones already fixed. It can then be run again until the plan is done. Run `bin/plan` again for the pages changed by
