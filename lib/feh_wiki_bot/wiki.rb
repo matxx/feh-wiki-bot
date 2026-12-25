@@ -6,13 +6,13 @@ require 'uri'
 
 module FehWikiBot
   # Anonymous & read-only client of the API of the Fire Emblem Heroes Wiki.
-  # There is no login and no way to edit: only the GET requests of `ACTIONS` can be sent.
+  # There is no login and no way to edit (cf. `Editor`): only the GET requests of `ACTIONS` can be sent.
   class Wiki
     class Error < StandardError; end
 
     URL = 'https://feheroes.fandom.com/api.php'
     ACTIONS = ['query', 'cargoquery'].freeze
-    USER_AGENT = 'wiki-diff/1.0 (read-only)'
+    USER_AGENT = 'wiki-diff/1.0'
 
     PAGES_BY_REQUEST = 50
     ROWS_BY_REQUEST = 500
@@ -78,21 +78,27 @@ module FehWikiBot
       @sleeper.call(DELAY)
       uri = URI(URL)
       uri.query = URI.encode_www_form(params.merge(format: 'json'))
-      response = http_get(uri)
+      parse(http_get(uri))
+    end
+
+    # nil if rate limited (or if the servers are too busy)
+    def parse(response)
       return if ['429', '503'].include?(response.code)
       raise Error, "HTTP #{response.code}" unless response.code == '200'
 
       body = JSON.parse(response.body)
       return body unless body.key?('error')
-      return if body['error']['code'] == 'ratelimited'
+      return if ['ratelimited', 'maxlag'].include?(body['error']['code'])
 
       raise Error, body['error']['info']
     end
 
     def http_get(uri)
-      Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 30, read_timeout: 90) do |http|
-        http.get(uri.request_uri, 'User-Agent' => USER_AGENT)
-      end
+      connect(uri) { |http| http.get(uri.request_uri, 'User-Agent' => USER_AGENT) }
+    end
+
+    def connect(uri, &)
+      Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https', open_timeout: 30, read_timeout: 90, &)
     end
   end
 end

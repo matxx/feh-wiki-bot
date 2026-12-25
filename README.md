@@ -5,7 +5,7 @@ Fixes the data of the [Fire Emblem Heroes Wiki](https://feheroes.fandom.com) fro
 
 It changes precise parameters of existing pages, and does not generate pages.
 
-**It is read-only for now**: no login, and no code to edit the wiki.
+Only `bin/apply` can edit the wiki, after a confirmation. The other commands are anonymous & read-only.
 
 ## Setup
 
@@ -23,10 +23,18 @@ bot: pull it before.
 | `bin/diff` | compares all the hero pages with the game | `data/diff.txt` |
 | `bin/plan` | prepares the edits of all the pages to fix | `data/plan.diff` (to review), `data/plan.json` |
 | `bin/plan "Uther: Frugal Militarist"` | same, for some units | same |
+| `bin/apply` | publishes the edits of the plan, 5 pages at most | the wiki, `data/applied.jsonl` |
+| `bin/apply --limit 20` | same, with another limit | same |
+| `bin/apply "Uther: Frugal Militarist"` | same, for some units | same |
+
+`bin/apply` needs a [bot password](https://feheroes.fandom.com/wiki/Special:BotPasswords) in `.env`
+(cf. `.env.example`).
 
 Reading all the pages takes about 2 minutes, more when the wiki limits the anonymous requests (the bot then waits).
 
-`plan.json` has the revision each edit was made from, so that a page changed in the meantime can be detected.
+`plan.json` has the revision each edit was made from: `bin/apply` skips the pages changed in the meantime, including
+the ones already fixed. It can then be run again until the plan is done. Run `bin/plan` again for the pages changed by
+someone else.
 
 ## What is compared
 
@@ -44,7 +52,9 @@ Not compared, on purpose: the descriptions of the skills. The admins of the wiki
 ## Safety
 
 - A page is skipped, with the reason, when its skill tables are not plain `|name=value` parameters.
-- After each edit, the page is read again: the planned rarities must be the only differences.
+- The new wikitext of each page is parsed again: the planned rarities must be the only differences.
+- `bin/apply` lists the edits and asks for a confirmation, waits 10 seconds between two edits, never creates a page, and
+  stops at the first error.
 
 ## Tests
 

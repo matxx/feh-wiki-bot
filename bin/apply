@@ -1,0 +1,33 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Publishes the edits of data/plan.json on the wiki, after a confirmation
+# usage: bin/apply [--limit 5] ["Unit: Title"...] (all the units of the plan by default)
+
+require 'dotenv'
+require 'optparse'
+require_relative '../lib/feh_wiki_bot'
+
+Dotenv.load(File.join(FehWikiBot::ROOT, '.env'))
+
+limit = FehWikiBot::Application::DEFAULT_LIMIT
+OptionParser.new { |options| options.on('--limit N', Integer) { |value| limit = value } }.parse!
+
+username, password = ['WIKIBOT_USERNAME', 'WIKIBOT_PASSWORD'].map { |name| ENV.fetch(name, '') }
+abort 'WIKIBOT_USERNAME & WIKIBOT_PASSWORD are missing (cf. .env.example)' if username.empty? || password.empty?
+
+plan = File.join(FehWikiBot::DATA, 'plan.json')
+abort 'no plan: run bin/plan first' unless File.exist?(plan)
+
+application = FehWikiBot::Application.new(
+  path: plan, log_path: File.join(FehWikiBot::DATA, 'applied.jsonl'), only: ARGV, limit:,
+)
+abort 'nothing left to publish' if application.edits.empty?
+
+puts application, ''
+print "Publish these #{application.edits.size} edits on the wiki as #{username}? (yes/no) "
+abort 'cancelled' unless $stdin.gets.to_s.strip == 'yes'
+
+editor = FehWikiBot::Editor.new
+editor.log_in(username, password)
+application.run(editor) { |title, result| puts "#{title}: #{result}" }
