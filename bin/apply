@@ -28,4 +28,4 @@ print "Publish these #{application.edits.size} edits on the wiki as #{ENV.fetch(
 abort 'cancelled' unless $stdin.gets.to_s.strip == 'yes'
 
 editor = FehWikiBot::Editor.connect
-application.run(editor) { |title, result| puts "#{title}: #{result}" }
+application.run(editor) { |title, result| puts "#{title} -> #{result}" }

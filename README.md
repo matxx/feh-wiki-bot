@@ -54,8 +54,9 @@ Not compared, on purpose: the descriptions of the skills. The admins of the wiki
 
 - A page is skipped, with the reason, when its skill tables are not plain `|name=value` parameters.
 - The new wikitext of each page is parsed again: the planned rarities must be the only differences.
-- `bin/apply` lists the edits and asks for a confirmation, waits 10 seconds between two edits, never creates a page, and
+- `bin/apply` lists the edits and asks for a confirmation, waits 1 second before each edit, never creates a page, and
   stops at the first error.
+- Its edits have the `automated` tag and a summary starting with "Bot: ".
 
 ## Tests
 

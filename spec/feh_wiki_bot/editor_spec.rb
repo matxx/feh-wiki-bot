@@ -38,7 +38,7 @@ RSpec.describe FehWikiBot::Editor do
     expect(params(requests[1])).to include('lgname' => 'Me@bot', 'lgpassword' => 'secret', 'lgtoken' => 'L+\\')
     expect(params(requests[3])).to include(
       'action' => 'edit', 'title' => 'Líf: Swordsman', 'text' => "a=1&b\nΩ", 'baserevid' => '10', 'nocreate' => '1',
-      'assert' => 'user', 'token' => 'C+\\',
+      'assert' => 'user', 'token' => 'C+\\', 'summary' => 'Bot: Fix', 'tags' => 'automated',
     )
   end
 

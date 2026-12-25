@@ -42,7 +42,7 @@ module FehWikiBot
     def skipped
       return if @comparison.skipped.empty?
 
-      "## Skipped\n\n#{@comparison.skipped.map { |page, reason| "#{page}: #{reason}" }.join("\n")}"
+      "## Skipped\n\n#{@comparison.skipped.map { |page, reason| "#{page} -> #{reason}" }.join("\n")}"
     end
   end
 end
