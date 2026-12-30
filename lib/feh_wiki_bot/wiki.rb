@@ -44,13 +44,13 @@ module FehWikiBot
       raise Error, "login failed: #{result['reason'] || result['result']}"
     end
 
-    # [{ 'Page' => "Alfonse: Prince of Askr", 'TagID' => "PID_アルフォンス", 'IntID' => "1" }] of the playable units
+    # [{ 'Page' => "Alfonse: Prince of Askr", 'TagID' => "PID_アルフォンス" }] of the playable units
     def units
       log 'listing the heroes...'
       rows = []
       loop do
         batch = get(
-          action: 'cargoquery', tables: 'Units', fields: '_pageName=Page,TagID,IntID', where: 'TagID LIKE "PID_%"',
+          action: 'cargoquery', tables: 'Units', fields: '_pageName=Page,TagID', where: 'TagID LIKE "PID_%"',
           order_by: '_pageID', limit: ROWS_BY_REQUEST, offset: rows.size,
         ).fetch('cargoquery').map { |row| row['title'] }
         rows += batch

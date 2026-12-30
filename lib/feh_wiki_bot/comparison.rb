@@ -39,7 +39,7 @@ module FehWikiBot
     private
 
     def compare(unit, page, assets, ignored)
-      person = assets.person(unit['TagID'], unit['IntID'])
+      person = assets.person(unit['TagID'])
       return skipped[unit['Page']] = "#{unit['TagID']} not found in the game" if person.nil?
       return skipped[unit['Page']] = 'page not found' if page.nil?
 

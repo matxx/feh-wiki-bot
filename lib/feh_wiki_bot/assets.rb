@@ -24,11 +24,8 @@ module FehWikiBot
       @path = path
     end
 
-    # by TagID (ex: "PID_アルフォンス") or else by IntID: the TagID of the wiki can differ from the game
-    # (ex: "PID_シャロン22025味方" for "PID_シャロン2味方"), nil for an unknown unit
-    def person(tag, int_id = nil)
-      persons[tag] || (int_id && persons_by_int_id[int_id.to_i])
-    end
+    # by TagID (ex: "PID_アルフォンス"), nil for an unknown unit
+    def person(tag) = persons[tag]
 
     # [Skill]
     def skills_of(person)
@@ -52,7 +49,6 @@ module FehWikiBot
     end
 
     def persons = @persons ||= load_list('Common/SRPG/Person').to_h { |x| [x['id_tag'], x] }
-    def persons_by_int_id = @persons_by_int_id ||= persons.values.to_h { |x| [x['id_num'], x] }
     def skills = @skills ||= load_list('Common/SRPG/Skill').to_h { |x| [x['id_tag'], x] }
     def messages = @messages ||= load_list('USEN/Message/Data').to_h { |x| [x['key'], x['value']] }
 
