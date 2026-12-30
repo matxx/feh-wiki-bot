@@ -5,7 +5,7 @@ require 'tmpdir'
 RSpec.describe FehWikiBot::Plan do
   let(:assets) { instance_double(FehWikiBot::Assets) }
   let(:ignored) { FehWikiBot::Ignored.new([{ 'slot' => 'passiveX', 'field' => 'Default', 'reason' => 'echo' }]) }
-  let(:units) { [{ 'Page' => 'Test: Hero', 'TagID' => 'PID_テスト', 'IntID' => '1' }] }
+  let(:units) { [{ 'Page' => 'Test: Hero', 'TagID' => 'PID_テスト' }] }
   let(:comparison) { compare(wiki_page) }
 
   before do

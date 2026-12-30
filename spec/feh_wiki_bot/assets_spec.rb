@@ -20,7 +20,7 @@ RSpec.describe FehWikiBot::Assets do
   before do
     slots = ->(hash) { Array.new(15) { |slot| hash[slot] } }
     skills = [{}, { 14 => 'SID_R' }, { 7 => 'SID_W' }, { 0 => 'SID_W' }, { 0 => 'SID_W', 6 => 'SID_E' }].map(&slots)
-    write('Common/SRPG/Person', [{ 'id_tag' => 'PID_A', 'id_num' => 7, 'skills' => skills }])
+    write('Common/SRPG/Person', [{ 'id_tag' => 'PID_A', 'skills' => skills }])
     write('Common/SRPG/Skill', ['R', 'W', 'E'].map { |x| { 'id_tag' => "SID_#{x}", 'name_id' => "MSID_#{x}" } })
     write('USEN/Message/Data', ['R', 'W', 'E'].map { |x| { 'key' => "MSID_#{x}", 'value' => "Skill #{x}" } })
   end
@@ -32,9 +32,7 @@ RSpec.describe FehWikiBot::Assets do
     )
   end
 
-  it 'falls back on the IntID' do
-    assets = described_class.new(@dir)
-    expect(assets.person('PID_OTHER', '7')).to include('id_tag' => 'PID_A')
-    expect(assets.person('PID_OTHER', '8')).to be_nil
+  it 'does not know the units missing from the game' do
+    expect(described_class.new(@dir).person('PID_OTHER')).to be_nil
   end
 end
