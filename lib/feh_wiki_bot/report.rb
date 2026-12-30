@@ -13,7 +13,6 @@ module FehWikiBot
         section('To fix', @comparison.to_fix, &:changes),
         section('Skills only on the wiki (check by hand)', with(:only_on_wiki)) { |r| r.diff.only_on_wiki },
         section('Skills only in the game (check by hand)', with(:only_in_game)) { |r| r.diff.only_in_game },
-        skipped,
       ].compact.join("\n\n") << "\n"
     end
 
@@ -25,7 +24,9 @@ module FehWikiBot
         "#{ignored.size} ignored differences",
       ]
       lines += ignored.tally.map { |reason, count| "  #{count}: #{reason}" }
-      (lines << "#{@comparison.skipped.size} units skipped").join("\n")
+      lines << "#{@comparison.skipped.size} units skipped"
+      lines += @comparison.skipped.map { |page, reason| "  #{page}: #{reason}" }
+      lines.join("\n")
     end
 
     private
@@ -37,12 +38,6 @@ module FehWikiBot
 
       blocks = results.map { |result| [result.page.title, *yield(result).map { |line| "  #{line}" }].join("\n") }
       "## #{title}\n\n#{blocks.join("\n")}"
-    end
-
-    def skipped
-      return if @comparison.skipped.empty?
-
-      "## Skipped\n\n#{@comparison.skipped.map { |page, reason| "#{page} -> #{reason}" }.join("\n")}"
     end
   end
 end
